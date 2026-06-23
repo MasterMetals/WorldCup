@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Infantino's World Cup Tour 2026</title>
+//unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+//api.fontshare.com/v2/css?f=satoshi@400,500,700&f=cabinet-grotesk@400,500,700,800&display=swap" rel="stylesheet">
+<style>
+:root,[data-theme="dark"]{
+  --color-bg:#0e1117;--color-surface:#161b24;--color-surface-2:#1c2333;
+  --color-surface-offset:#222b3d;--color-border:rgba(255,255,255,0.1);
+  --color-text:#e8edf5;--color-text-muted:#8892a4;--color-text-faint:#4a5568;
+  --color-primary:#f7b731;--color-primary-hover:#ffd166;
+  --color-accent:#06d6a0;--color-accent2:#ef476f;
+  --font-display:'Cabinet Grotesk','Helvetica Neue',sans-serif;
+  --font-body:'Satoshi','Inter',sans-serif;
+  --space-1:0.25rem;--space-2:0.5rem;--space-3:0.75rem;--space-4:1rem;
+  --space-5:1.25rem;--space-6:1.5rem;--space-8:2rem;
+  --radius-sm:0.375rem;--radius-md:0.5rem;--radius-lg:0.75rem;--radius-xl:1rem;--radius-full:9999px;
+  --text-xs:clamp(0.75rem,0.7rem + 0.25vw,0.875rem);
+  --text-sm:clamp(0.875rem,0.8rem + 0.35vw,1rem);
+  --text-base:clamp(1rem,0.95rem + 0.25vw,1.125rem);
+  --text-lg:clamp(1.125rem,1rem + 0.75vw,1.5rem);
+  --shadow-md:0 4px 20px rgba(0,0,0,0.4);
+  --shadow-lg:0 12px 40px rgba(0,0,0,0.5);
+  --transition:180ms cubic-bezier(0.16,1,0.3,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
+body{font-family:var(--font-body);font-size:var(--text-base);color:var(--color-text);background:var(--color-bg);min-height:100dvh;display:flex;flex-direction:column}
+
+/* HEADER */
+header{background:var(--color-surface);border-bottom:1px solid var(--color-border);padding:var(--space-3) var(--space-6);display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);position:sticky;top:0;z-index:1000;box-shadow:0 2px 20px rgba(0,0,0,0.4)}
+.header-left{display:flex;align-items:center;gap:var(--space-4)}
+.wc26-logo{height:52px;width:auto;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 2px 8px rgba(247,183,49,0.4))}
+.header-titles h1{font-family:var(--font-display);font-size:var(--text-lg);font-weight:800;color:var(--color-primary);line-height:1.1}
+.header-titles p{font-size:var(--text-xs);color:var(--color-text-muted);font-weight:500}
+.header-right{display:flex;align-items:center;gap:var(--space-6)}
+.stats-bar{display:flex;gap:var(--space-5);align-items:center;flex-shrink:0}
+.stat{text-align:center}
+.stat-value{font-family:var(--font-display);font-size:var(--text-lg);font-weight:800;color:var(--color-primary);line-height:1}
+.stat-label{font-size:var(--text-xs);color:var(--color-text-muted);font-weight:500;white-space:nowrap}
+.stat-divider{width:1px;height:36px;background:var(--color-border)}
+
+/* MASCOT KEY */
+.mascot-key{display:flex;align-items:center;gap:var(--space-3);padding-left:var(--space-5);border-left:1px solid var(--color-border);flex-shrink:0}
+.mascot-key-title{font-size:var(--text-xs);color:var(--color-text-faint);text-transform:uppercase;letter-spacing:0.08em;font-weight:700;margin-right:4px}
+.mascot-key-item{display:flex;align-items:center;gap:5px;font-size:var(--text-xs);color:var(--color-text-muted);font-weight:600}
+.mascot-key-item img{width:26px;height:26px;object-fit:contain}
+
+/* LAYOUT */
+.main-layout{display:flex;flex:1;overflow:hidden;height:calc(100vh - 73px);min-height:500px}
+
+/* SIDEBAR */
+.sidebar{width:340px;min-width:300px;background:var(--color-surface);border-right:1px solid var(--color-border);overflow-y:auto;display:flex;flex-direction:column;flex-shrink:0}
+.sidebar::-webkit-scrollbar{width:4px}
+.sidebar::-webkit-scrollbar-track{background:transparent}
+.sidebar::-webkit-scrollbar-thumb{background:var(--color-surface-offset);border-radius:var(--radius-full)}
+.sidebar-header{padding:var(--space-4) var(--space-5);border-bottom:1px solid var(--color-border);background:var(--color-surface-2);position:sticky;top:0;z-index:10}
+.sidebar-header h2{font-family:var(--font-display);font-size:var(--text-sm);font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--color-text-muted)}
+.game-list{padding:var(--space-3);display:flex;flex-direction:column;gap:var(--space-2)}
+.day-group{margin-bottom:var(--space-2)}
+.day-label{font-size:var(--text-xs);font-weight:700;color:var(--color-primary);text-transform:uppercase;letter-spacing:0.1em;padding:var(--space-2) var(--space-3) var(--space-1);font-family:var(--font-display)}
+.game-card{background:var(--color-surface-2);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:var(--space-3) var(--space-4);cursor:pointer;transition:background var(--transition),border-color var(--transition),box-shadow var(--transition);position:relative;overflow:hidden}
+.game-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--card-color,var(--color-primary));border-radius:var(--radius-sm) 0 0 var(--radius-sm);opacity:0;transition:opacity var(--transition)}
+.game-card:hover,.game-card.active{background:var(--color-surface-offset);border-color:rgba(247,183,49,0.3);box-shadow:var(--shadow-md)}
+.game-card.active::before,.game-card:hover::before{opacity:1}
+.game-number{font-size:var(--text-xs);color:var(--color-text-faint);font-weight:700;font-family:var(--font-display);margin-bottom:var(--space-1)}
+.game-matchup{font-family:var(--font-display);font-size:var(--text-sm);font-weight:700;color:var(--color-text);line-height:1.25;margin-bottom:var(--space-1);display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.team-flag{font-size:1.05em;line-height:1;flex-shrink:0}
+.vs-sep{color:var(--color-text-faint);font-size:0.8em;font-weight:500;margin:0 1px}
+.game-meta{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap}
+.game-city{font-size:var(--text-xs);color:var(--color-accent);font-weight:600;display:flex;align-items:center;gap:4px}
+.mascot-badge{width:15px;height:15px;object-fit:contain;vertical-align:middle;flex-shrink:0}
+.game-distance{font-size:var(--text-xs);color:var(--color-text-faint)}
+.game-result{font-size:var(--text-xs);font-weight:700;color:var(--color-text-muted);background:var(--color-surface-offset);padding:1px 6px;border-radius:var(--radius-full)}
+
+/* MAP */
+#map{flex:1;z-index:1;width:100%;height:100%;min-height:500px}
+.leaflet-container{background:#0d1117}
+.leaflet-popup-content-wrapper{background:var(--color-surface)!important;border:1px solid var(--color-border)!important;border-radius:var(--radius-lg)!important;box-shadow:var(--shadow-lg)!important;color:var(--color-text)!important;font-family:var(--font-body)!important}
+.leaflet-popup-tip{background:var(--color-surface)!important}
+.leaflet-popup-content{margin:14px 16px!important}
+.popup-title{font-family:var(--font-display);font-size:15px;font-weight:800;color:var(--color-text);margin-bottom:4px;line-height:1.2;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.popup-date{font-size:11px;font-weight:700;color:var(--color-primary);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:6px}
+.popup-venue{font-size:12px;color:var(--color-text-muted);margin-bottom:6px;display:flex;align-items:center;gap:5px}
+.popup-venue .pmascot{width:16px;height:16px;object-fit:contain}
+.popup-result{font-size:13px;font-weight:700;color:var(--color-accent);background:rgba(6,214,160,0.1);padding:3px 8px;border-radius:var(--radius-full);display:inline-block}
+.popup-stop{font-size:11px;color:var(--color-text-faint);margin-top:4px}
+.custom-marker{display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:800;font-size:11px;color:#0e1117;background:var(--color-primary);border:2px solid rgba(255,255,255,0.3);border-radius:var(--radius-full);box-shadow:0 2px 8px rgba(0,0,0,0.5),0 0 0 3px rgba(247,183,49,0.2);width:28px;height:28px;cursor:pointer;transition:transform 0.15s ease,box-shadow 0.15s ease}
+.custom-marker:hover{transform:scale(1.2);box-shadow:0 4px 16px rgba(0,0,0,0.6),0 0 0 5px rgba(247,183,49,0.3)}
+.custom-marker.non-game{background:var(--color-text-faint);font-size:9px}
+.map-legend{position:absolute;bottom:var(--space-6);right:var(--space-6);background:rgba(22,27,36,0.92);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:var(--space-3) var(--space-4);z-index:500;backdrop-filter:blur(10px);min-width:180px}
+.legend-title{font-family:var(--font-display);font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--color-text-muted);margin-bottom:var(--space-3)}
+.legend-item{display:flex;align-items:center;gap:var(--space-2);margin-bottom:var(--space-2);font-size:var(--text-xs);color:var(--color-text-muted)}
+.legend-item img{width:14px;height:14px;object-fit:contain}
+.legend-dot{width:12px;height:12px;border-radius:var(--radius-full);flex-shrink:0}
+.legend-line{width:20px;height:2px;flex-shrink:0;background:repeating-linear-gradient(90deg,var(--color-primary) 0,var(--color-primary) 4px,transparent 4px,transparent 8px)}
+.legend-line-long{width:20px;height:2px;flex-shrink:0;background:repeating-linear-gradient(90deg,#ef476f 0,#ef476f 4px,transparent 4px,transparent 8px)}
+@media(max-width:768px){
+  .main-layout{flex-direction:column;height:auto;overflow:visible}
+  .sidebar{width:100%;min-width:unset;height:40vh;border-right:none;border-bottom:1px solid var(--color-border)}
+  #map{height:60vh}
+  .stats-bar,.mascot-key{display:none}
+  .map-legend{bottom:var(--space-3);right:var(--space-3)}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <img class="wc26-logo"
+      src="https://upload.wikimedia.org/wikipedia/en/thumb/5/5c/2026_FIFA_World_Cup_emblem.svg/120px-2026_FIFA_World_Cup_emblem.svg.png"
+      alt="FIFA World Cup
